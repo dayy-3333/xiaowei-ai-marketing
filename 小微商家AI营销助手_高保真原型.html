@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小微商家AI营销助手</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f5f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .app {
+    width: 375px;
+    min-height: 812px;
+    background: #fff;
+    position: relative;
+    overflow-y: auto;
+    box-shadow: 0 0 40px rgba(0,0,0,0.1);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* 顶部 */
+  .header {
+    background: linear-gradient(135deg, #FF6B35, #FF8C5A);
+    padding: 28px 20px 24px;
+    text-align: center;
+    color: #fff;
+  }
+  .header .logo {
+    font-size: 13px;
+    letter-spacing: 2px;
+    opacity: 0.9;
+    margin-bottom: 4px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  /* 主体 */
+  .main {
+    flex: 1;
+    padding: 16px;
+  }
+  /* 输入框 */
+  .input-box {
+    background: #fafafa;
+    border: 2px solid #eee;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    width: 100%;
+    resize: none;
+    height: 52px;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .input-box:focus {
+    border-color: #FF6B35;
+  }
+  .input-box::placeholder {
+    color: #ccc;
+  }
+  /* 行业选择 */
+  .section-label {
+    font-size: 13px;
+    color: #999;
+    margin: 14px 0 8px;
+    font-weight: 500;
+  }
+  .chip-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    border: 1.5px solid #e0e0e0;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .chip.active {
+    background: #FFF3ED;
+    border-color: #FF6B35;
+    color: #FF6B35;
+    font-weight: 600;
+  }
+  /* 场景选择 */
+  .scene-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .scene-chip {
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    border: 1.5px solid #e8e8e8;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .scene-chip.active {
+    background: #FFF3ED;
+    border-color: #FF6B35;
+    color: #FF6B35;
+    font-weight: 600;
+  }
+  /* 按钮 */
+  .btn-generate {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #FF6B35, #FF8C5A);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 18px 0;
+    letter-spacing: 1px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-generate:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 8px rgba(255,107,53,0.3);
+  }
+  /* 结果卡片 */
+  .result-card {
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .result-card .card-icon {
+    font-size: 18px;
+    margin-right: 6px;
+  }
+  .result-card .card-title {
+    font-size: 13px;
+    color: #FF6B35;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .result-card .card-content {
+    font-size: 13px;
+    color: #333;
+    line-height: 1.7;
+  }
+  .result-card .card-content li {
+    list-style: none;
+    padding: 3px 0;
+    padding-left: 12px;
+    position: relative;
+  }
+  .result-card .card-content li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    color: #FF6B35;
+    font-weight: bold;
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+  }
+  .tag.hot { background: #FFF3ED; color: #FF6B35; }
+  .tag.new { background: #E8F5E9; color: #2E7D32; }
+  /* 底部导航 */
+  .bottom-nav {
+    display: flex;
+    border-top: 1px solid #f0f0f0;
+    padding: 8px 0;
+    background: #fff;
+    position: sticky;
+    bottom: 0;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    color: #999;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .nav-item.active {
+    color: #FF6B35;
+    font-weight: 600;
+  }
+  .nav-item .nav-icon {
+    font-size: 20px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  /* 分隔线 */
+  .divider {
+    text-align: center;
+    color: #ccc;
+    font-size: 11px;
+    margin: 16px 0;
+    position: relative;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: #eee;
+  }
+  .divider::before { left: 0; }
+  .divider::after { right: 0; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- 顶部 -->
+  <div class="header">
+    <div class="logo">⚡ AI-POWERED</div>
+    <h1>小微AI营销助手</h1>
+    <div class="subtitle">一句话搞定全套营销物料</div>
+  </div>
+
+  <!-- 主体 -->
+  <div class="main">
+    <textarea class="input-box" id="inputBox" placeholder="例如：我是开早餐店的，明天豆浆买一送一" rows="1"></textarea>
+
+    <div class="section-label">选择行业</div>
+    <div class="chip-group" id="industryGroup">
+      <span class="chip active" data-value="餐饮">🍽 餐饮</span>
+      <span class="chip" data-value="服装">👗 服装</span>
+      <span class="chip" data-value="生鲜水果">🍎 生鲜水果</span>
+      <span class="chip" data-value="其他">📦 其他</span>
+    </div>
+
+    <div class="section-label">营销场景</div>
+    <div class="scene-group" id="sceneGroup">
+      <span class="scene-chip active" data-value="促销打折">促销打折</span>
+      <span class="scene-chip" data-value="新品上市">新品上市</span>
+      <span class="scene-chip" data-value="节日营销">节日营销</span>
+      <span class="scene-chip" data-value="日常推广">日常推广</span>
+    </div>
+
+    <button class="btn-generate" id="btnGenerate">⚡ 一键生成全套物料</button>
+
+    <!-- 示例结果 -->
+    <div class="divider">—— 生成结果示例 ——</div>
+
+    <div class="result-card">
+      <div class="card-title">📝 商品标题建议</div>
+      <div class="card-content">
+        <ul>
+          <li><span class="tag hot">高转化</span> 明早限定！豆浆买一送一，现磨鲜豆浆暖心回归</li>
+          <li><span class="tag new">吸睛</span> 老板疯了！明早豆浆免费送！买一杯送一杯手慢无</li>
+          <li><span class="tag hot">SEO</span> 【早餐福利】现磨豆浆买1送1 | 鲜榨无添加 | 限明日</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="card-title">📱 朋友圈 / 小红书文案</div>
+      <div class="card-content">
+        🌅 明早见！<br><br>
+        现磨豆浆买一送一啦～<br>
+        每天凌晨5点现泡现磨，<br>
+        浓醇豆香唤醒你的早晨☀️<br><br>
+        📍 幸福早餐店（XX路XX号）<br>
+        ⏰ 明早6:30-10:00<br>
+        💰 豆浆买一送一，先到先得！<br><br>
+        #早餐推荐 #豆浆 #今日特价 #附近美食
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="card-title">🎨 海报文案描述</div>
+      <div class="card-content">
+        <strong>主标题：</strong>老板请客！豆浆买一送一<br>
+        <strong>副标题：</strong>现磨鲜豆浆 · 每日限量 · 明早开抢<br>
+        <strong>亮点标签：</strong>#现磨无添加 #买一送一 #限时福利<br>
+        <strong>配色建议：</strong>暖黄色背景 + 白色豆浆杯特写 + 橙色促销标签<br>
+        <strong>尺寸：</strong>1080×1920px（朋友圈/小红书竖版）
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="card-title">🎬 短视频口播脚本</div>
+      <div class="card-content">
+        <strong>时长：</strong>约15秒<br>
+        <strong>画面：</strong>热气腾腾的豆浆倒入杯中特写<br>
+        <strong>口播：</strong><br>
+        "还在愁明天早餐喝什么？<br>
+        来幸福早餐店，现磨豆浆买一送一！<br>
+        每天早上5点现泡现磨，浓醇丝滑～<br>
+        明天早上6点半到10点，限时福利！<br>
+        先到先得，晚了就没了哦！"<br>
+        <strong>BGM：</strong>轻快活泼 / 早餐治愈系
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <span class="nav-icon">🏠</span>首页
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">📋</span>历史
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">📐</span>模板
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">👤</span>我的
+    </div>
+  </div>
+</div>
+
+<script>
+  // 行业选择
+  document.getElementById('industryGroup').addEventListener('click', function(e) {
+    if (e.target.classList.contains('chip')) {
+      this.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      e.target.classList.add('active');
+    }
+  });
+  // 场景选择
+  document.getElementById('sceneGroup').addEventListener('click', function(e) {
+    if (e.target.classList.contains('scene-chip')) {
+      this.querySelectorAll('.scene-chip').forEach(c => c.classList.remove('active'));
+      e.target.classList.add('active');
+    }
+  });
+  // 生成按钮
+  document.getElementById('btnGenerate').addEventListener('click', function() {
+    const input = document.getElementById('inputBox').value.trim();
+    if (!input) {
+      document.getElementById('inputBox').style.borderColor = '#ff4444';
+      document.getElementById('inputBox').placeholder = '请先输入你的需求～';
+      setTimeout(() => {
+        document.getElementById('inputBox').style.borderColor = '#eee';
+        document.getElementById('inputBox').placeholder = '例如：我是开早餐店的，明天豆浆买一送一';
+      }, 1500);
+      return;
+    }
+    this.textContent = '⏳ 正在生成...';
+    this.style.opacity = '0.7';
+    setTimeout(() => {
+      this.textContent = '⚡ 一键生成全套物料';
+      this.style.opacity = '1';
+      document.querySelector('.divider').scrollIntoView({ behavior: 'smooth' });
+    }, 1200);
+  });
+</script>
+
+</body>
+</html>
